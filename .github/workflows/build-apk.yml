@@ -1,0 +1,54 @@
+# Compila el APK automáticamente en GitHub cada vez que haces push a main
+# y lo publica en "Releases" con un enlace fijo de descarga:
+# https://github.com/<usuario>/cielo_obs_20197711/releases/latest/download/cielo_obs_20197711.apk
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Genera los archivos de Android que faltan (gradle, MainActivity...).
+      # NO sobrescribe los que ya existen (manifest e íconos propios).
+      - name: Completar plataforma Android
+        run: |
+          flutter create --platforms=android --org com.yordanni --project-name cielo_obs_20197711 .
+          # Android 7.0+ (API 24): mínimo que piden los plugins de audio
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts || true
+
+      - name: Dependencias y pruebas
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: Compilar APK release
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk cielo_obs_20197711.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: cielo_obs_20197711 v1.0.${{ github.run_number }}
+          make_latest: true
+          files: cielo_obs_20197711.apk

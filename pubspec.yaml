@@ -1,0 +1,34 @@
+name: cielo_obs_20197711
+description: "Bitácora offline para registrar observaciones del cielo en República Dominicana."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Textos de calendario/reloj en español
+  flutter_localizations:
+    sdk: flutter
+
+  sqflite: ^2.4.2        # Base de datos local SQLite
+  path: ^1.9.0           # Unir rutas de archivos de forma segura
+  path_provider: ^2.1.5  # Carpetas privadas de la app (documentos, caché)
+  image_picker: ^1.1.2   # Tomar foto con la cámara o elegir de la galería
+  geolocator: ^14.1.2    # GPS del teléfono (funciona sin internet)
+  record: ^7.1.2         # Grabar notas de voz
+  audioplayers: ^6.8.1   # Reproducir notas de voz
+  share_plus: ^13.3.1    # (Opcional) compartir una observación en JSON
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
